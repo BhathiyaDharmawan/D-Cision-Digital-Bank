@@ -1,0 +1,45 @@
+:root {
+    --sidebar-width: 250px;
+    --primary-color: #2c3e50;
+    --accent-color: #3498db;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f4f7f6;
+}
+
+#sidebar {
+    min-width: var(--sidebar-width);
+    max-width: var(--sidebar-width);
+    min-height: 100vh;
+    transition: all 0.3s;
+    background: var(--primary-color);
+    color: white;
+}
+
+#sidebar.active {
+    margin-left: calc(-1 * var(--sidebar-width));
+}
+
+.sidebar-header {
+    padding: 20px;
+    background: #1a252f;
+}
+
+#sidebar ul li a {
+    padding: 15px 20px;
+    display: block;
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+}
+
+#sidebar ul li a:hover, #sidebar ul li a.active {
+    color: white;
+    background: var(--accent-color);
+}
+
+.navbar {
+    background: white;
+    border-bottom: 1px solid #e0e0e0;
+}
