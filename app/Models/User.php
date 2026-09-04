@@ -22,8 +22,8 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
-        'otp_code',        // Tambahkan ini untuk menyimpan kode OTP
-        'otp_expires_at',  // Tambahkan ini untuk masa berlaku OTP
+        'otp_code',      
+        'otp_expires_at', 
     ];
 
     /**
@@ -46,17 +46,11 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'otp_expires_at' => 'datetime', // VITAL: Agar bisa dibandingkan dengan now()
+            'otp_expires_at' => 'datetime',
         ];
     }
-
-    /**
-     * Override function untuk mengirim notification custom (OTP)
-     */
     public function sendPasswordResetNotification($token)
     {
-        // Karena sekarang kita menggunakan OTP, pastikan Notification 
-        // menerima nilai OTP yang diambil dari database, bukan token string default Laravel.
         $this->notify(new \App\Notifications\ResetPasswordNotification($this->otp_code));
     }
 }

@@ -9,13 +9,8 @@ class KriteriaController extends Controller
 {
     public function index()
     {
-        // Mengambil kriteria utama
         $kriterias = DB::table('kriterias')->get();
-
-        // Mengambil sub-kriteria dan mengelompokkannya
         $subKriterias = DB::table('sub_kriterias')->get()->groupBy('kriteria_id');
-
-        // Diarahkan ke view admin yang baru kita buat
         return view('admin.kriteria.index', compact('kriterias', 'subKriterias'));
     }
 
@@ -38,7 +33,6 @@ class KriteriaController extends Controller
 
     public function destroy($id)
     {
-        // Hapus kriteria berdasarkan ID
         DB::table('kriterias')->where('id', $id)->delete();
 
         return back()->with('success', 'Kriteria berhasil dihapus!');

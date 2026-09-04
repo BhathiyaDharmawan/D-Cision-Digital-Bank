@@ -4,7 +4,6 @@
 
 @section('content')
 <style>
-    /* 1. Header & Typography - Konsisten dengan input_ahp */
     .page-header {
         display: flex;
         justify-content: space-between;
@@ -20,7 +19,6 @@
         margin-top: 5px;
     }
 
-    /* 2. Tombol Ekspor Excel - Pojok Kanan Atas */
     .btn-excel {
         display: inline-flex;
         align-items: center;
@@ -41,7 +39,6 @@
         color: #fff;
     }
 
-    /* 3. Card & Table Styling - Menjaga Kerapian Matriks */
     .comparison-card {
         background: var(--card-bg);
         border: 1px solid var(--border);
@@ -77,7 +74,7 @@
         letter-spacing: 0.05em;
         text-align: center;
         border-bottom: 1px solid var(--border);
-        cursor: pointer; /* Menandakan filter aktif */
+        cursor: pointer;
     }
 
     .table-custom td {
@@ -97,10 +94,8 @@
         font-size: 12px;
         min-width: 30px;
     }
-    .topsis-pill { border: 1px solid var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.05); }
+    .topsis-pill { border: 1px solid var(--accent-2); color: var(--accent-2); background: rgba(56, 189, 248, 0.05); }
     .marcos-pill { border: 1px solid var(--accent-2); color: var(--accent-2); background: rgba(129, 140, 248, 0.05); }
-
-    /* 4. Leaderboard Styles */
     .leaderboard-container { padding: 15px; display: flex; flex-direction: column; gap: 8px; }
     .top-item {
         display: flex;
@@ -114,7 +109,6 @@
         display: flex; align-items: center; justify-content: center;
         font-weight: 800; font-size: 12px; margin-right: 12px;
     }
-    /* Warna Ranking yang Seragam untuk Semua Metode */
     .rank-1 { 
         background: #FFD700 !important; 
         color: #000 !important; 
@@ -149,7 +143,6 @@
 </div>
 
 <div class="row g-4 mb-4">
-    {{-- TOP 5 TOPSIS --}}
     <div class="col-md-6">
         <div class="comparison-card">
             <div class="card-header-custom">
@@ -170,18 +163,14 @@
         </div>
     </div>
 
-    {{-- TOP 5 MARCOS --}}
     <div class="col-md-6">
         <div class="comparison-card">
             <div class="card-header-custom">
-                {{-- Gunakan warna accent yang sama jika ingin benar-benar identik, atau tetap accent-2 untuk pembeda judul saja --}}
                 <span class="fw-bold" style="color: var(--accent)"><i class="bi bi-award-fill me-2"></i> TOP 5 MARCOS</span>
             </div>
             <div class="leaderboard-container">
-                {{-- Pastikan ada ->values() agar $index terbaca 0, 1, 2, 3, 4 --}}
                 @foreach(collect($finalComparison)->sortBy('rank_marcos')->take(5)->values() as $index => $item)
                 <div class="top-item">
-                    {{-- Logika class ini sekarang SAMA dengan TOPSIS --}}
                     <div class="rank-number {{ $index == 0 ? 'rank-1' : ($index == 1 ? 'rank-2' : ($index == 2 ? 'rank-3' : 'rank-other')) }}">
                         {{ $item['rank_marcos'] }}
                     </div>
@@ -224,9 +213,9 @@
                     </td>
                     <td class="text-center">
                         @if($data['selisih'] == 0)
-                            <span class="text-success small fw-bold"><i class="bi bi-check-circle me-1"></i> Stabil</span>
+                            <span class="text-success small fw-bold"><i class="bi bi-check-circle me-1"></i> Exact</span>
                         @else
-                            <span class="text-warning small fw-bold"><i class="bi bi-arrow-left-right me-1"></i> Berubah</span>
+                            <span class="text-danger small fw-bold"><i class="bi bi-arrow-left-right me-1"></i> Mismatch</span>
                         @endif
                     </td>
                 </tr>

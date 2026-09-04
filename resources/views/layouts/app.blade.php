@@ -25,10 +25,8 @@
             --text-dim: #94a3b8;
             --border: rgba(255, 255, 255, 0.08);
             --sidebar-width: 240px;
-            /* Ukuran sidebar yang lebih ramping */
         }
 
-        /* Style Global untuk Header Halaman */
         .page-header h2 {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
             font-weight: 800;
@@ -39,26 +37,20 @@
         .page-header p,
         .page-header .text-muted {
             color: #94a3b8 !important;
-            /* Warna Slate Grey agar tidak terlalu redup */
             font-size: 14px;
             font-weight: 500;
             letter-spacing: 0.01em;
         }
 
-        /* RESET & HIDE SCROLLBAR SECARA GLOBAL */
         * {
             -ms-overflow-style: none;
-            /* IE and Edge */
             scrollbar-width: none;
-            /* Firefox */
         }
 
         *::-webkit-scrollbar {
             display: none;
-            /* Chrome, Safari and Opera */
         }
 
-        /* Styling Header Sidebar D-CISION */
         .sidebar-header {
             padding: 25px 20px;
             display: flex;
@@ -81,7 +73,6 @@
         .logo-box i {
             font-size: 22px;
             color: var(--navy);
-            /* Warna kontras di dalam box accent */
         }
 
         .brand-text .main-title {
@@ -95,13 +86,11 @@
 
         .brand-text .main-title span {
             color: var(--accent);
-            /* Warna biru terang untuk huruf D */
             text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
         }
 
         .sub-title {
             color: #94a3b8 !important;
-            /* Konsisten dengan warna 'p' yang kita buat sebelumnya */
             font-size: 9px;
             font-weight: 600;
             letter-spacing: 1.5px;
@@ -116,7 +105,6 @@
             overflow-x: hidden;
         }
 
-        /* SIDEBAR STYLING */
         .sidebar {
             width: var(--sidebar-width);
             height: 100vh;
@@ -160,7 +148,6 @@
         .sidebar-menu {
             flex-grow: 1;
             overflow-y: auto;
-            /* Tetap bisa scroll tapi bar disembunyikan */
         }
 
         .menu-category {
@@ -196,7 +183,6 @@
             color: var(--accent);
         }
 
-        /* CONTENT AREA */
         .main-content {
             margin-left: var(--sidebar-width);
             padding: 30px;
@@ -204,7 +190,6 @@
             background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.03), transparent);
         }
 
-        /* FOOTER SIDEBAR */
         .sidebar-footer {
             margin-top: auto;
             padding-top: 15px;
@@ -311,7 +296,6 @@
                 </div>
             </div>
 
-            {{-- Perbaikan: Tombol Logout memicu JavaScript --}}
             <form id="logout-form" method="POST" action="{{ route('logout') }}" style="display: none;">
                 @csrf
             </form>
@@ -325,7 +309,6 @@
         @yield('content')
     </main>
 
-    {{-- Script Dependencies --}}
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -339,16 +322,15 @@
                 text: "Apakah Anda yakin ingin mengakhiri sesi ini?",
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#38bdf8', // Blue accent D-CISION
-                cancelButtonColor: '#1e293b',  // Dark navy
+                confirmButtonColor: '#38bdf8',
+                cancelButtonColor: '#1e293b', 
                 confirmButtonText: 'Ya, Keluar',
                 cancelButtonText: 'Batal',
-                background: '#1e293b',         // Dark theme
+                background: '#1e293b',
                 color: '#fff',
                 backdrop: `rgba(15, 23, 42, 0.8)`
             }).then((result) => {
                 if (result.isConfirmed) {
-                    // Animasi loading transisi
                     Swal.fire({
                         title: 'Sesi Berakhir',
                         text: 'Mengalihkan ke halaman login...',
@@ -362,7 +344,6 @@
                         }
                     });
 
-                    // Submit form asli
                     setTimeout(() => {
                         document.getElementById('logout-form').submit();
                     }, 1000);

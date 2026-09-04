@@ -4,17 +4,10 @@ namespace App\Services;
 
 class TopsisService
 {
-    /**
-     * $matrix: Data nilai 17 bank terhadap 14 sub-kriteria
-     * $weights: Bobot hasil AHP (total harus 1)
-     * $types: Jenis kriteria ['benefit', 'cost', ...]
-     */
     public function calculate($matrix, $weights, $types)
     {
-        $rows = count($matrix); // 17 Bank
-        $cols = count($matrix[0]); // 14 Sub-Kriteria
-
-        // 1. Normalisasi Matriks (R)
+        $rows = count($matrix);
+        $cols = count($matrix[0]);
         $normalizedMatrix = [];
         for ($j = 0; $j < $cols; $j++) {
             $sumSq = 0;
@@ -27,16 +20,12 @@ class TopsisService
                 $normalizedMatrix[$i][$j] = $matrix[$i][$j] / ($divider ?: 1);
             }
         }
-
-        // 2. Matriks Normalisasi Terbobot (V)
         $weightedMatrix = [];
         for ($i = 0; $i < $rows; $i++) {
             for ($j = 0; $j < $cols; $j++) {
                 $weightedMatrix[$i][$j] = $normalizedMatrix[$i][$j] * $weights[$j];
             }
         }
-
-        // 3. Menentukan Solusi Ideal Positif (A+) dan Negatif (A-)
         $idealPos = [];
         $idealNeg = [];
         for ($j = 0; $j < $cols; $j++) {
@@ -49,8 +38,6 @@ class TopsisService
                 $idealNeg[$j] = max($column);
             }
         }
-
-        // 4. Menghitung Jarak Solusi (D+ dan D-) & Kedekatan Relatif (V)
         $results = [];
         for ($i = 0; $i < $rows; $i++) {
             $dPos = 0;
@@ -61,8 +48,6 @@ class TopsisService
             }
             $dPos = sqrt($dPos);
             $dNeg = sqrt($dNeg);
-            
-            // Skor Akhir (Preferensi)
             $results[$i] = $dNeg / (($dPos + $dNeg) ?: 1);
         }
 

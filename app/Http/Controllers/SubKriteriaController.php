@@ -9,16 +9,13 @@ class SubKriteriaController extends Controller
 {
     public function index()
     {
-        // PERBAIKAN: Gunakan alias yang jelas agar ID sub_kriteria tidak tertukar dengan ID kriteria
         $subKriterias = DB::table('sub_kriterias')
             ->join('kriterias', 'sub_kriterias.kriteria_id', '=', 'kriterias.id')
             ->select(
                 'sub_kriterias.*', 
-                'kriterias.nama_kriteria as nama_induk' // Alias agar tidak bentrok
+                'kriterias.nama_kriteria as nama_induk'
             )
             ->get();
-
-        // Ambil kriteria untuk dropdown di modal
         $kriterias = DB::table('kriterias')->get();
 
         return view('admin.subkriteria.index', compact('subKriterias', 'kriterias'));
@@ -43,7 +40,6 @@ class SubKriteriaController extends Controller
 
     public function update(Request $request, $id)
     {
-        // Pastikan validasi juga ada di update untuk keamanan tesis Anda
         $request->validate([
             'kriteria_id' => 'required',
             'nama_sub' => 'required'

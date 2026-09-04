@@ -4,7 +4,6 @@
 
 @section('content')
 <style>
-    /* Styling khusus Dashboard agar sesuai gambar */
     .dashboard-header {
         margin-bottom: 30px;
     }
@@ -65,7 +64,6 @@
         margin-bottom: 0;
     }
 
-    /* Icon Box */
     .icon-box {
         width: 48px;
         height: 48px;
@@ -78,7 +76,6 @@
         border: 1px solid rgba(255, 255, 255, 0.05);
     }
 
-    /* Specific Icon Colors */
     .icon-alt {
         color: #38bdf8;
         background: rgba(56, 189, 248, 0.1);
@@ -165,25 +162,12 @@
     <div class="col-md-4">
         <div class="stat-card">
             <div>
-                <span class="stat-label">Akurasi Tertinggi</span>
-                <span class="stat-value" style="font-size: 22px;">AHP-TOPSIS</span>
-                <p class="stat-desc"><i class="bi bi-check2-circle me-1"></i> Akurasi 67.6%</p>
+                <span class="stat-label">Rekomendasi Metode</span>
+                <span class="stat-value" style="font-size: 22px;">AHP-MARCOS</span>
+                <p class="stat-desc"><i class="bi bi-check2-circle me-1"></i> Unggul pada seluruh pengujian</p>
             </div>
             <div class="icon-box" style="color: #34d399; background: rgba(52, 211, 153, 0.1);">
                 <i class="bi bi-patch-check"></i>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="stat-card">
-            <div>
-                <span class="stat-label">Sensitivitas Terendah</span>
-                <span class="stat-value" style="font-size: 22px;">AHP-MARCOS</span>
-                <p class="stat-desc">Stabil Terhadap Perubahan Bobot</p>
-            </div>
-            <div class="icon-box" style="color: #f87171; background: rgba(248, 113, 113, 0.1);">
-                <i class="bi bi-lightning-charge"></i>
             </div>
         </div>
     </div>

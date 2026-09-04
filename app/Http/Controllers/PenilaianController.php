@@ -11,8 +11,6 @@ class PenilaianController extends Controller
     {
         $alternatifs = DB::table('alternatifs')->get();
         $subKriterias = DB::table('sub_kriterias')->get();
-        
-        // Ambil data penilaian yang sudah ada untuk ditampilkan di input
         $penilaianData = DB::table('penilaians')->get();
         $existingValues = [];
         foreach ($penilaianData as $p) {
@@ -24,12 +22,11 @@ class PenilaianController extends Controller
 
     public function store(Request $request)
     {
-        $inputNilai = $request->input('nilai'); // Ambil array [alt_id][sub_id]
+        $inputNilai = $request->input('nilai');
 
         DB::transaction(function () use ($inputNilai) {
             foreach ($inputNilai as $altId => $subs) {
                 foreach ($subs as $subId => $nilai) {
-                    // Gunakan updateOrInsert agar jika data sudah ada diupdate, jika belum dibuat baru
                     DB::table('penilaians')->updateOrInsert(
                         ['alternatif_id' => $altId, 'sub_kriteria_id' => $subId],
                         ['nilai' => $nilai, 'updated_at' => now()]

@@ -13,14 +13,9 @@ use Illuminate\Support\Facades\DB;
 
 class AnalisisController extends Controller
 {
-    /**
-     * Menampilkan Halaman Hasil Analisis
-     */
     public function index()
     {
         $finalComparison = $this->runFullMcdmProcess();
-
-        // Jika user belum mengisi AHP (bobot tidak ditemukan)
         if (empty($finalComparison)) {
             return redirect()->route('ahp.form')->with('error', 'Silakan isi penilaian AHP terlebih dahulu untuk melihat hasil analisis Anda.');
         }
@@ -28,9 +23,6 @@ class AnalisisController extends Controller
         return view('hasil_akhir', compact('finalComparison'));
     }
 
-    /**
-     * Export Hasil ke Excel
-     */
     public function export()
     {
         $finalComparison = $this->runFullMcdmProcess();
@@ -42,33 +34,21 @@ class AnalisisController extends Controller
         return Excel::download(new PerbandinganExport($finalComparison), 'Laporan_Perbandingan_SPK.xlsx');
     }
 
-    /**
-     * FUNGSI INTI: Menjalankan seluruh proses perhitungan
-     */
     private function runFullMcdmProcess()
     {
-        // 1. Ambil Data Dasar
         $alternatifs = Alternatif::orderBy('id')->get();
         $subKriterias = SubKriteria::orderBy('id')->get();
         $penilaians = Penilaian::all();
         $userId = Auth::id();
-
-        // 2. Ambil Bobot Dinamis dari Hasil AHP User
         $userWeights = DB::table('user_weights')
             ->where('user_id', $userId)
             ->pluck('weight', 'sub_kriteria_id')
             ->toArray();
-
-        // Cek jika user belum melakukan proses AHP
         if (count($userWeights) == 0) {
             return [];
         }
-
-        // 3. Jalankan Perhitungan TOPSIS & MARCOS
         $topsisData = $this->calculateTopsis($alternatifs, $subKriterias, $penilaians, $userWeights);
         $marcosData = $this->calculateMarcos($alternatifs, $subKriterias, $penilaians, $userWeights);
-
-        // 4. Gabungkan Hasil untuk Perbandingan
         $finalComparison = [];
         foreach ($alternatifs as $a) {
             $t = collect($topsisData)->where('nama_bank', $a->nama_bank)->first();
@@ -83,16 +63,10 @@ class AnalisisController extends Controller
                 'selisih'     => abs(($t['rank'] ?? 0) - ($m['rank'] ?? 0))
             ];
         }
-
-        // Urutkan berdasarkan Ranking TOPSIS (Default)
         usort($finalComparison, fn($a, $b) => $a['rank_topsis'] <=> $b['rank_topsis']);
 
         return $finalComparison;
     }
-
-    /**
-     * LOGIKA TOPSIS
-     */
     private function calculateTopsis($alternatifs, $subKriterias, $penilaians, $userWeights)
     {
         $matrixX = [];
@@ -102,8 +76,6 @@ class AnalisisController extends Controller
                 $matrixX[$a->id][$s->id] = (float)$nilai;
             }
         }
-
-        // Normalisasi Euclidean
         $divider = [];
         foreach ($subKriterias as $s) {
             $sumSq = 0;
@@ -120,8 +92,6 @@ class AnalisisController extends Controller
                 $matrixY[$a->id][$s->id] = $norm * ($userWeights[$s->id] ?? 0);
             }
         }
-
-        // Solusi Ideal
         $aplus = [];
         $aminus = [];
         foreach ($subKriterias as $s) {
@@ -154,12 +124,8 @@ class AnalisisController extends Controller
         return $res;
     }
 
-    /**
-     * LOGIKA MARCOS (Sinkron dengan Excel)
-     */
     private function calculateMarcos($alternatifs, $subKriterias, $penilaians, $userWeights)
     {
-        // 1. Matriks X (Data Riil)
         $matrixX = [];
         foreach ($alternatifs as $a) {
             foreach ($subKriterias as $s) {
@@ -169,86 +135,71 @@ class AnalisisController extends Controller
                 $matrixX[$a->id][$s->id] = (float)$nilai;
             }
         }
-
-        // 2. Mencari AI dan AAI Riil
         $ai_riil = [];
         $aai_riil = [];
         foreach ($subKriterias as $s) {
             $col = array_column($matrixX, $s->id);
             if (strtolower($s->jenis) == 'cost') {
-                $ai_riil[$s->id] = min($col);
+                $ai_riil[$s->id]  = min($col);
                 $aai_riil[$s->id] = max($col);
             } else {
-                $ai_riil[$s->id] = max($col);
+                $ai_riil[$s->id]  = max($col);
                 $aai_riil[$s->id] = min($col);
             }
         }
-
-        // 3. Tahap N (Normalisasi)
         $matrixN = [];
         foreach ($alternatifs as $a) {
             foreach ($subKriterias as $s) {
                 if (strtolower($s->jenis) == 'benefit') {
                     $n = $matrixX[$a->id][$s->id] / ($ai_riil[$s->id] ?: 1);
                 } else {
-                    $n = $aai_riil[$s->id] / ($matrixX[$a->id][$s->id] ?: 1);
+                    $n = $ai_riil[$s->id] / ($matrixX[$a->id][$s->id] ?: 1);
                 }
                 $matrixN[$a->id][$s->id] = $n;
             }
         }
-
-        // 4. Tahap V (Normalisasi Terbobot)
         $matrixV = [];
         foreach ($alternatifs as $a) {
             foreach ($subKriterias as $s) {
-                $w = $userWeights[$s->id] ?? 0;
-                $matrixV[$a->id][$s->id] = $matrixN[$a->id][$s->id] * (float)$w;
+                $w = (float)($userWeights[$s->id] ?? 0);
+                $matrixV[$a->id][$s->id] = $matrixN[$a->id][$s->id] * $w;
             }
         }
-
-        // 5. Mencari VAI dan VAAI
         $vai = [];
         $vaai = [];
         foreach ($subKriterias as $s) {
             $colV = array_column($matrixV, $s->id);
             if (strtolower($s->jenis) == 'cost') {
-                $vai[$s->id] = min($colV);
+                $vai[$s->id]  = min($colV);
                 $vaai[$s->id] = max($colV);
             } else {
-                $vai[$s->id] = max($colV);
+                $vai[$s->id]  = max($colV);
                 $vaai[$s->id] = min($colV);
             }
         }
-
-        // 6. Tahap S, SAI, SAAI
         $si = [];
         foreach ($alternatifs as $a) {
             $si[$a->id] = array_sum($matrixV[$a->id]);
         }
 
-        $s_ai = array_sum($vai);
+        $s_ai  = array_sum($vai);
         $s_aai = array_sum($vaai);
-
-        // 7. Tahap Perhitungan Final
+        $fk_plus_const  = $s_aai / (($s_ai + $s_aai) ?: 1); 
+        $fk_minus_const = $s_ai  / (($s_ai + $s_aai) ?: 1); 
+        $term_plus  = $fk_plus_const > 0  ? (1 - $fk_plus_const) / $fk_plus_const   : 0;
+        $term_minus = $fk_minus_const > 0 ? (1 - $fk_minus_const) / $fk_minus_const : 0;
+        $divider    = 1 + $term_plus + $term_minus;
         $res = [];
         foreach ($alternatifs as $a) {
-            $ki_plus = $si[$a->id] / ($s_ai ?: 1);
+            $ki_plus  = $si[$a->id] / ($s_ai ?: 1);
             $ki_minus = $si[$a->id] / ($s_aai ?: 1);
-
-            $fk_plus = $ki_minus / (($ki_plus + $ki_minus) ?: 1);
-            $fk_minus = $ki_plus / (($ki_plus + $ki_minus) ?: 1);
-
-            $term_plus = $fk_plus > 0 ? (1 - $fk_plus) / $fk_plus : 0;
-            $term_minus = $fk_minus > 0 ? (1 - $fk_minus) / $fk_minus : 0;
-
-            $skor = ($ki_plus + $ki_minus) / (1 + $term_plus + $term_minus);
+            $skor = ($ki_plus + $ki_minus) / ($divider ?: 1);
 
             $res[] = [
                 'nama_bank' => $a->nama_bank,
-                'skor' => $skor
+                'skor'      => $skor
             ];
         }
-
         usort($res, fn($a, $b) => $b['skor'] <=> $a['skor']);
         foreach ($res as $i => &$item) {
             $item['rank'] = $i + 1;
